@@ -109,6 +109,9 @@ MATRIX = {
     "summary_centres_csv": (401, 404, 404, 404, 403),
     "read_contribution": (401, 404, 404, 404, 404),
     "refresh_contribution": (401, 404, 404, 404, 404),
+    # ADR-0034: the Planning layer picker follows the planning conversation: every planning role
+    # reads its own Hub's list, a Platform Admin with no planning membership has none.
+    "global_risk_layers": (401, 200, 200, 200, 403),
 }
 
 # Matrix case -> FastAPI operation ID. Keeping this explicit makes each exercised operation
@@ -174,6 +177,7 @@ MATRIX_OPERATION_IDS = {
     "refresh_contribution": (
         "refresh_contribution_api_v1_contributions__contribution_id__refresh_post"
     ),
+    "global_risk_layers": "global_risk_layers_api_v1_planning_global_risk_layers_get",
 }
 
 # Protected operations covered elsewhere. Remove an entry when its role behavior moves into MATRIX.
@@ -471,6 +475,7 @@ def _call(client: TestClient, headers: dict[str, str], route: str, world: dict, 
         ),
         "read_contribution": ("GET", f"/api/v1/contributions/{user_id}", None),
         "refresh_contribution": ("POST", f"/api/v1/contributions/{user_id}/refresh", None),
+        "global_risk_layers": ("GET", "/api/v1/planning/global-risk-layers", None),
     }
     method, path, body = requests[route]
     request_headers = dict(headers)

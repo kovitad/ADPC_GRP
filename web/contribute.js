@@ -208,6 +208,23 @@
     banner.hidden = !text;
   };
 
+  // A layer or dataset name Global Risk already holds cannot be sent again (ADR-0032 amendment):
+  // contributions never overwrite. Say so in a dialog, never a browser alert.
+  const showDuplicate = (duplicate) => {
+    if (!duplicate) return;
+    const dialog = $("[data-duplicate]");
+    $("[data-duplicate-name]").textContent = duplicate.name;
+    $("[data-duplicate-text]").textContent = duplicate.message;
+    const facts = $("[data-duplicate-facts]");
+    facts.replaceChildren();
+    if (duplicate.state) facts.append(detail("State in GRP", duplicate.state));
+    if (duplicate.contribution_id) facts.append(detail("Global Risk ID", duplicate.contribution_id));
+    if (duplicate.submitted_at) facts.append(detail("Sent", GRP.formatTime(duplicate.submitted_at)));
+    facts.hidden = !facts.childNodes.length;
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+  };
+
   const check = async () => {
     const manifest = manifestFromForm();
     $("[data-confirm]").hidden = true;
@@ -216,6 +233,11 @@
       body: { hub_code: state.hubCode, kind: state.kind, manifest, preview: true },
     });
     renderFields(result.problems || {});
+    if (result.duplicate) {
+      showBanner(result.duplicate.message, "bad");
+      showDuplicate(result.duplicate);
+      return;
+    }
     if (Object.keys(result.problems || {}).length) {
       showBanner("Fix the marked fields, then check again.", "bad");
       return;
@@ -253,6 +275,10 @@
       if (!result.sent) {
         renderFields(result.problems || {});
         $("[data-confirm]").hidden = true;
+        if (result.duplicate) {
+          showBanner(result.duplicate.message, "bad");
+          showDuplicate(result.duplicate);
+        }
         return;
       }
       const row = result.contribution;
@@ -363,7 +389,7 @@
       const actions = document.createElement("div");
       actions.className = "cb-item__actions";
       const canRefresh = row.mine && (
-        ["submitting", "checking", "staged"].includes(row.status)
+        ["submitting", "checking", "staged", "approved"].includes(row.status)
         || row.error_code === "SUBMIT_UNCONFIRMED"
       );
       if (canRefresh) {

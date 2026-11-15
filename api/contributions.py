@@ -25,6 +25,7 @@ from sqlalchemy import select
 
 from api.dependencies import DatabaseSession
 from api.errors import GrpError, not_found
+from api.global_risk_layers import taken_name
 from api.mcp_client import SigMcpClient, SigMcpError
 from api.permissions import SignedInMember
 from api.planning_access import planner_membership
@@ -137,6 +138,42 @@ def view(row: SigContribution, principal: CurrentPrincipal) -> dict[str, Any]:
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "updated_at": row.updated_at.isoformat() if row.updated_at else None,
     }
+
+
+def _name_taken_message(taken: dict[str, Any]) -> str:
+    """Why a name cannot be sent again, and the only way to replace what is under it."""
+
+    name = taken["name"]
+    if taken["source"] == "this_hub":
+        when = (taken.get("submitted_at") or "")[:10]
+        held = (f"This Hub already sent `{name}` to Global Risk"
+                + (f" on {when}" if when else "")
+                + f" (state: {taken['state']}"
+                + (f", contribution {taken['contribution_id']}" if taken.get("contribution_id")
+                   else "")
+                + ").")
+    elif taken["source"] == "another_hub":
+        held = f"`{name}` was already sent to Global Risk from GRP by another Hub."
+    else:
+        held = (f"Global Risk already holds a layer named `{name}`: it was counted in Global "
+                f"Risk evidence on {(taken.get('seen_at') or '')[:10]}.")
+        return (
+            f"{held} Global Risk cannot update a contribution: contributions never overwrite, so "
+            "sending the same name again cannot replace what is there. To replace it, ask the "
+            "Global Risk team to remove the existing layer, giving its name and, if you have it, "
+            "its contribution ID. Once they confirm it is removed, gather Global Risk evidence "
+            "again in Planning for a district where it was counted, so GRP sees it is gone. Then "
+            "send the corrected file once, under the same name. Do not send it under a new name: "
+            "Global Risk would keep both and count both."
+        )
+    return (
+        f"{held} Global Risk cannot update a contribution: contributions never overwrite, so "
+        "sending the same name again cannot replace what is there. To replace it, ask a Global "
+        "Risk reviewer to withdraw the existing one with contribute_review, giving the name and "
+        "its contribution ID, so its record reads withdrawn. Then click \"Check on Global Risk\" "
+        "on it here; once it reads withdrawn or rejected, send the corrected file once, under the "
+        "same name. Do not send it under a new name: Global Risk would keep both and count both."
+    )
 
 
 def _audit(session, row: SigContribution, action: str, result: AuditResult) -> None:
@@ -415,13 +452,23 @@ async def create_contribution(
     hub = planner_membership(principal, payload.hub_code)
     kind = payload.kind.strip().lower()
     checked = check_manifest(kind, payload.manifest)
-    if payload.preview or checked.problems:
+    problems = dict(checked.problems)
+    duplicate = None
+    name_key = NAME_FIELD.get(kind)
+    if name_key and name_key not in problems:
+        # Checked on preview and again on send: a name Global Risk holds is never sent twice.
+        taken = taken_name(session, kind, str(checked.manifest.get(name_key) or ""), hub.hub_id)
+        if taken is not None:
+            duplicate = {**taken, "field": name_key, "message": _name_taken_message(taken)}
+            problems[name_key] = "Already sent to Global Risk. Contributions cannot be updated."
+    if payload.preview or problems:
         return {
             "sent": False,
             "kind": kind,
             "manifest": checked.manifest,
-            "problems": checked.problems,
+            "problems": problems,
             "notes": checked.notes,
+            "duplicate": duplicate,
         }
     access_token = await sig_access_token(get_settings(), principal.session_id)
     if not access_token:
@@ -490,7 +537,9 @@ async def refresh_contribution(
             "Only the person who sent this contribution can check it on Global Risk.",
         )
     unconfirmed = row.state == FAILED and row.error_code == "SUBMIT_UNCONFIRMED"
-    if row.state not in OPEN_STATES and not unconfirmed:
+    # An approved row is checked too: a Global Risk reviewer may have withdrawn it since, which
+    # is what frees its name to be sent again.
+    if row.state not in OPEN_STATES and row.state != APPROVED and not unconfirmed:
         return view(row, principal)
     access_token = await sig_access_token(get_settings(), principal.session_id)
     if not access_token:

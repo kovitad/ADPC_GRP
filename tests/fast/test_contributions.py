@@ -406,3 +406,148 @@ def test_a_hub_you_do_not_plan_for_cannot_be_sent_for(world) -> None:
     )
 
     assert response.status_code == 404
+
+
+# --- a name is the key: never sent twice ------------------------------------------------
+
+
+def _hub_id(world: dict, code: str):
+    from core.access_models import Hub
+
+    with Session(world["engine"]) as session:
+        return session.scalar(select(Hub.id).where(Hub.code == code))
+
+
+def _existing(world: dict, *, hub: str = "adpc", state: str = "approved", kind: str = "vector",
+              name: str = "evacuation_centres", error_code: str | None = None) -> None:
+    with Session(world["engine"]) as session:
+        session.add(SigContribution(
+            hub_id=_hub_id(world, hub), user_id=world["users"]["planner@example.test"],
+            kind=kind, name=name, title="Earlier", manifest={"layer": name}, state=state,
+            contribution_id="c0ffee00000000aa", error_code=error_code,
+        ))
+        session.commit()
+
+
+def test_a_name_this_hub_already_sent_is_refused_with_the_way_to_replace_it(world) -> None:
+    _existing(world)
+    client = _client(world, "planner@example.test")
+
+    preview = _send(client, VECTOR, preview=True).json()
+    confirmed = _send(client, VECTOR).json()
+
+    for body in (preview, confirmed):
+        assert body["sent"] is False
+        assert "Already sent" in body["problems"]["layer"]
+        duplicate = body["duplicate"]
+        assert duplicate["source"] == "this_hub" and duplicate["state"] == "approved"
+        assert duplicate["contribution_id"] == "c0ffee00000000aa"
+        assert "cannot update" in duplicate["message"]
+        assert "never overwrite" in duplicate["message"]
+        assert "under a new name" in duplicate["message"]
+    # Nothing went to Global Risk and no second row was written.
+    assert FakeMcp.calls == [] and len(_rows(world)) == 1
+
+
+def test_another_hubs_name_is_refused_without_its_details(world) -> None:
+    _existing(world, hub="other")
+
+    duplicate = _send(_client(world, "planner@example.test"), VECTOR, preview=True).json()[
+        "duplicate"]
+
+    assert duplicate["source"] == "another_hub"
+    assert duplicate["contribution_id"] is None and duplicate["state"] is None
+    assert "another Hub" in duplicate["message"]
+
+
+@pytest.mark.parametrize("state", ["declined", "rejected", "withdrawn"])
+def test_a_name_that_never_landed_or_was_removed_is_free(world, state: str) -> None:
+    _existing(world, state=state)
+
+    body = _send(_client(world, "planner@example.test"), VECTOR, preview=True).json()
+
+    assert body["duplicate"] is None and body["problems"] == {}
+
+
+def test_an_unconfirmed_submit_holds_its_name_until_checked(world) -> None:
+    _existing(world, state="failed", error_code="SUBMIT_UNCONFIRMED")
+
+    body = _send(_client(world, "planner@example.test"), VECTOR, preview=True).json()
+
+    assert body["duplicate"]["state"] == "failed"
+
+
+def test_a_raster_cannot_reuse_a_point_layers_name_but_weights_can_be_resent(world) -> None:
+    _existing(world, name="population_th_grid")
+    _existing(world, kind="weights", name="flood")
+    raster = {
+        "layer": "population_th_grid", "url": DIRECT, "title": "Population",
+        "description": "Counts.", "source": "ADPC", "license": "unstated", "vintage": "2026-09",
+        "declared": {"dtype": "float32", "valid_min": 0, "valid_max": 1000},
+    }
+    weights = {"hazard": "flood", "weights": {"vulnerability_a": 0.5, "vulnerability_b": 0.5},
+               "rationale": "Adjusting the flood weights again."}
+    client = _client(world, "planner@example.test")
+
+    assert _send(client, raster, kind="raster", preview=True).json()["duplicate"] is not None
+    assert _send(client, weights, kind="weights", preview=True).json()["duplicate"] is None
+
+
+def test_a_layer_counted_in_global_risk_evidence_is_taken(world) -> None:
+    # A layer sent from Claude Desktop reaches GRP only as a count in someone's evidence.
+    from core.planning_memory_models import PlanningChatMessage
+
+    with Session(world["engine"]) as session:
+        session.add(PlanningChatMessage(
+            user_id=world["users"]["outsider@example.test"], hub_id=_hub_id(world, "other"),
+            role="assistant", kind="evidence", text="",
+            payload={"evidence": {"stats": {"counts": {
+                "evacuation_centres": {"exposed": 1, "total": 2}}}}},
+        ))
+        session.commit()
+
+    duplicate = _send(_client(world, "planner@example.test"), VECTOR, preview=True).json()[
+        "duplicate"]
+
+    assert duplicate["source"] == "global_risk_evidence" and duplicate["seen_at"]
+    assert "counted in Global Risk evidence" in duplicate["message"]
+
+
+def test_checking_an_approved_row_frees_its_name_once_global_risk_withdrew_it(world) -> None:
+    client = _client(world, "planner@example.test")
+    row_id = _send(client, VECTOR).json()["contribution"]["id"]
+    assert _send(client, VECTOR, preview=True).json()["duplicate"] is not None
+
+    FakeMcp.status = {"status": "ok", "contribution_id": "c0ffee0000000001",
+                      "kind": "vector", "status_detail": "withdrawn by a reviewer"}
+    FakeMcp.status["status"] = "withdrawn"
+    refreshed = client.post(f"/api/v1/contributions/{row_id}/refresh").json()
+
+    assert refreshed["status"] == "withdrawn"
+    assert _send(client, VECTOR, preview=True).json()["duplicate"] is None
+
+
+def test_a_removed_layer_stops_counting_once_evidence_for_its_place_is_gathered_again(
+    world,
+) -> None:
+    from datetime import timedelta
+
+    from core.planning_memory_models import PlanningChatMessage
+
+    now = datetime.now(UTC)
+    with Session(world["engine"]) as session:
+        for counts, when in (
+            ({"evacuation_centres": {"exposed": 1, "total": 2}}, now - timedelta(hours=2)),
+            ({"schools": {"exposed": 1, "total": 2}}, now - timedelta(hours=1)),
+        ):
+            session.add(PlanningChatMessage(
+                user_id=world["users"]["planner@example.test"], hub_id=_hub_id(world, "adpc"),
+                role="assistant", kind="evidence", text="", created_at=when,
+                payload={"evidence": {"area": {"requested": "Samko District, Ang Thong"},
+                                      "stats": {"counts": counts}}},
+            ))
+        session.commit()
+
+    body = _send(_client(world, "planner@example.test"), VECTOR, preview=True).json()
+
+    assert body["duplicate"] is None

@@ -63,6 +63,28 @@ declined submission leaves no record. `weights` fields come from the runbook: `h
 8. **Using it.** A landed point layer or population grid is counted by `assemble_pack` in
    Planning answers. "Try it in Planning" puts a suggested question in the Planning box without
    sending it.
+9. **Amended 29 September 2026: a name is sent once.** Global Risk's main runbook (section 14)
+   says "Contributions never overwrite existing entries", and `contribute_submit` has no update.
+   So GRP refuses, on preview and again on send, a `layer` (vector and raster share one
+   namespace) or `dataset` name that is taken:
+   - any Hub's GRP row in `submitting`, `checking`, `staged` or `approved`, or `failed` with
+     `SUBMIT_UNCONFIRMED`. Names are global on Global Risk, so every Hub counts. Another Hub's
+     row is reported only as "sent from GRP by another Hub", without its details;
+   - a layer counted in the newest stored Planning evidence for any place in the last 30 days.
+     This is how GRP learns of a layer sent from Claude Desktop.
+
+   The page shows a dialog that says Global Risk cannot update a contribution, and how to replace
+   one: removal by the Global Risk team, by name and ID, then one submit under the same name. It
+   never suggests a new name. Weights are not guarded, because submitting weights again for the
+   same hazard is Global Risk's documented way to adjust them. Documents are not guarded either.
+   The sender can now "Check on Global Risk" for an approved row too, so a reviewer's withdrawal
+   frees the name. The shared names live in `api/global_risk_layers.py`.
+
+   Limitation: a layer removed with the Global Risk team's server command (`remove-raster`,
+   `remove-feed`) may still read `approved` in `contribute_status`; `action="audit"` exists to
+   catch "approved but not served". The GRP row then never turns withdrawn and the name stays
+   refused. So the dialog asks for a reviewer's withdrawal with `contribute_review`, which
+   changes the record.
 
 ## Consequences
 
@@ -83,5 +105,10 @@ declined submission leaves no record. `weights` fields come from the runbook: `h
   fields; contact fields stop a point file before Global Risk; an unanswered submit is found rather
   than resent, or declared safe to resend; only the sender refreshes; another Hub cannot see it; a
   SERVIR sign-in is required.
+- `tests/fast/test_contributions.py` also covers the repeated-name guard: this Hub's name, with
+  its ID and the way to replace it, and nothing sent; another Hub's without details; declined,
+  rejected and withdrawn names free; an unconfirmed submit holding its name; the raster and point
+  layer namespace shared; weights re-sendable; a name counted in evidence taken until newer
+  evidence for that place drops it; an approved row checked as withdrawn freeing its name.
 - `tests/contract/test_permission_matrix.py` lists all four routes.
 - No real contribution was sent while building this. The first is the owner's.
