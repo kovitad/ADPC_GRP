@@ -19,6 +19,7 @@ from api import (
     flood_pilot,
     hand_demo,
     health,
+    kok_research,
     maps,
     planning,
     planning_summary,
@@ -61,6 +62,7 @@ for module in (
     river_watch,
     hand_demo,
     flood_pilot,
+    kok_research,
 ):
     app.include_router(module.router, prefix="/api/v1")
 app.include_router(flood_pilot.public_router, prefix="/api/v1")

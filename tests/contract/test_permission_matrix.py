@@ -130,6 +130,10 @@ MATRIX = {
     "river_watch_raw": (401, 403, 404, 404, 404),
     # Phase B1 practice example: made-up data, Admins only like the rest of the Pilot tab.
     "hand_practice": (401, 403, 200, 200, 200),
+    # ADR-0071: research feature is disabled in this fixture; enabled Hub denial is tested fast.
+    "kok_research": (401, 403, 404, 404, 404),
+    "kok_research_image": (401, 403, 404, 404, 404),
+    "kok_experiment": (401, 403, 404, 404, 404),
     "river_watch_districts": (401, 403, 200, 200, 200),
     "river_watch_district": (401, 403, 404, 404, 404),
     # ADR-0038: a flood pilot is open to every role in its configured Hubs (Bangkok: adpc) and to
@@ -168,6 +172,7 @@ MATRIX = {
     "flood_replay_inject_report": (401, 404, 404, 403, 403),
     "flood_replay_inject_outage": (401, 404, 404, 403, 403),
     "flood_weather": (401, 200, 200, 403, 200),
+    "flood_bank_outlook": (401, 200, 200, 403, 200),
     # No road is stored in the fixture, so allowed callers are told it is not found.
     "flood_road_cameras": (401, 404, 404, 403, 404),
     # ADR-0051: the relay is off unless switched on, so members get 404 here.
@@ -255,6 +260,9 @@ MATRIX_OPERATION_IDS = {
     ),
     "river_watch_raw": "river_raw_response_api_v1_pilot_river_watch__reach_id__raw__run__get",
     "hand_practice": "hand_practice_api_v1_pilot_hand_demo_get",
+    "kok_research": "kok_research_api_v1_pilot_kok_research_get",
+    "kok_experiment": "kok_experiment_api_v1_pilot_kok_research_experiment_get",
+    "kok_research_image": "kok_research_image_api_v1_pilot_kok_research_layers__layer_id__png_get",
     "river_watch_districts": "list_districts_api_v1_pilot_river_watch_districts_get",
     "river_watch_district": (
         "read_district_api_v1_pilot_river_watch_districts__admin_code__get"
@@ -304,6 +312,7 @@ MATRIX_OPERATION_IDS = {
         "post_inject_outage_api_v1_pilot_flood__pilot_id__replays__replay_id__inject_outage_post"
     ),
     "flood_weather": "read_weather_api_v1_pilot_flood__pilot_id__weather_get",
+    "flood_bank_outlook": "read_bank_outlook_api_v1_pilot_flood__pilot_id__bank_outlook_get",
     "flood_road_cameras": (
         "read_road_cameras_api_v1_pilot_flood__pilot_id__roads__road_id__cameras_get"
     ),
@@ -626,6 +635,9 @@ def _call(client: TestClient, headers: dict[str, str], route: str, world: dict, 
         "river_watch_feed_preview": ("GET", "/api/v1/pilot/river-watch/1/feed-preview", None),
         "river_watch_raw": ("GET", "/api/v1/pilot/river-watch/1/raw/2026100100", None),
         "hand_practice": ("GET", "/api/v1/pilot/hand-demo?stage_m=3", None),
+        "kok_research": ("GET", "/api/v1/pilot/kok-research", None),
+        "kok_experiment": ("GET", "/api/v1/pilot/kok-research/experiment", None),
+        "kok_research_image": ("GET", "/api/v1/pilot/kok-research/layers/terrain.png", None),
         "river_watch_districts": ("GET", "/api/v1/pilot/river-watch/districts", None),
         "river_watch_district": ("GET", "/api/v1/pilot/river-watch/districts/no-such", None),
         "flood_pilots": ("GET", "/api/v1/pilot/flood", None),
@@ -677,6 +689,9 @@ def _call(client: TestClient, headers: dict[str, str], route: str, world: dict, 
             {"at": "2026-10-03T04:00:00Z", "lat": 13.8, "lon": 100.5},
         ),
         "flood_weather": ("GET", "/api/v1/pilot/flood/bangkok/weather", None),
+        "flood_bank_outlook": (
+            "GET", "/api/v1/pilot/flood/bangkok/bank-outlook?area_code=1001", None
+        ),
         "flood_replay_inject_outage": (
             "POST", "/api/v1/pilot/flood/bangkok/replays/r00000000000/inject-outage",
             {"source_id": "floodboard_roads", "start": "2026-10-03T04:00:00Z",

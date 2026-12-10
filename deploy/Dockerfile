@@ -22,6 +22,7 @@ COPY alembic.ini ./
 COPY deploy/container-entrypoint.sh /usr/local/bin/grp-entrypoint
 
 RUN python -m pip install --no-cache-dir ".[gis]" \
+    && chmod -R a+rX /app \
     && chmod 0755 /usr/local/bin/grp-entrypoint
 
 ENTRYPOINT ["/usr/local/bin/grp-entrypoint"]

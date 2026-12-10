@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     # Local Developer-only pilot: a Platform Admin may upload one shelter Shapefile ZIP into
     # job-scoped quarantine. Servers leave this off until the upload security gate is approved.
     shelter_browser_upload_enabled: bool = False
+    # ADR-0071: pre-rendered Kok research inputs, local dev and ADPC Admins only.
+    kok_research_enabled: bool = False
     shelter_upload_max_bytes: int = 64 * 1024 * 1024
     shelter_upload_max_uncompressed_bytes: int = 128 * 1024 * 1024
     # ADR-0038: the worker pulls the flood pilots' public sources (Floodboard). Off by default so

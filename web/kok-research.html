@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Kok research inputs | Global Risk Platform</title>
+  <link rel="stylesheet" href="/styles.css?v=20261005a" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/kok-research.css?v=20261117a" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/grp-common.js?v=20261117a" defer></script>
+  <script src="/kok-research.js?v=20261117b" defer></script>
+</head>
+<body class="workspace-body">
+  <header data-grp-topbar></header>
+  <main class="workspace-main workspace-main--wide kok" id="main-content">
+    <header class="kok-title">
+      <div><p class="eyebrow">Research workspace · Chiang Rai</p><h1>Kok River input explorer</h1>
+        <p>Explore the data prepared for a possible hydraulic pilot—not a flood prediction.</p></div>
+      <a class="button button--secondary" href="/pilot.html">River Watch →</a>
+    </header>
+    <aside class="kok-notice" aria-label="Research limitations">
+      <strong>Input layers, not TRITON results.</strong>
+      <span lang="th">ข้อมูลนำเข้าเพื่อการวิจัย · ไม่ใช่การพยากรณ์หรือคำเตือนภัย</span>
+      <p>The rectangle and river reaches are unreviewed. These layers cannot establish flood arrival, affected people or safe shelters. No warnings are issued here.</p>
+    </aside>
+    <p id="kok-status" role="status">Loading the saved research snapshot…</p>
+    <section id="kok-content" hidden>
+      <p class="kok-saved" id="kok-saved"></p>
+      <aside class="kok-notice">
+        <strong>A separate exploratory TRITON run is now complete.</strong>
+        <p>Six simulated hours on real 30 m surface terrain, with assumed initial conditions, roughness and a point inflow. Not a validated Kok forecast.</p>
+        <a class="button button--secondary" href="/api/v1/pilot/kok-research/experiment" target="_blank" rel="noopener">View actual TRITON experiment and animation ↗</a>
+      </aside>
+      <div class="kok-counts" id="kok-counts" aria-label="Source points inside the displayed rectangle"></div>
+      <p class="kok-scope">Counts are source locations inside the displayed city rectangle—not the whole district, the Kok basin, or locations predicted to flood.</p>
+      <div class="kok-layout">
+        <section class="kok-card kok-mapcard" aria-labelledby="kok-map-heading">
+          <h2 id="kok-map-heading">Explore the prepared area</h2>
+          <label class="kok-layer-label">Background layer <select id="kok-layer"></select></label>
+          <p id="kok-layer-note" class="kok-layer-note"></p>
+          <div id="kok-map" aria-label="Research input map of Chiang Rai"></div>
+          <p class="kok-credit">Raster previews are reprojected for display. Prepared model grid: 30 m UTM 47N. Not street-level hydraulic accuracy.</p>
+        </section>
+        <aside class="kok-sidebar">
+          <section class="kok-card"><h2>Map key</h2><ul id="kok-legend" class="kok-legend"></ul>
+            <fieldset class="kok-toggles"><legend>Source locations</legend><div id="kok-toggles"></div></fieldset>
+            <p class="kok-small">Teal lines: unreviewed GEOGLOWS candidates. Dashed outline: research rectangle, not a watershed.</p>
+            <button class="button button--secondary button--compact" id="kok-reset" type="button">Fit research area</button>
+          </section>
+          <section class="kok-card"><h2>Still needed before a run</h2><ul id="kok-blockers" class="kok-blockers"></ul>
+            <p class="kok-small">Blank roughness and missing boundaries are deliberate blockers—not values to guess.</p></section>
+        </aside>
+      </div>
+      <section class="kok-card kok-flow" aria-labelledby="kok-flow-heading">
+        <div class="kok-flow-heading"><div><p class="eyebrow">Saved model discharge · not live</p><h2 id="kok-flow-heading">Candidate river-flow outlook</h2></div>
+          <label>Unreviewed reach <select id="kok-reach"></select></label></div>
+        <p id="kok-flow-window"></p>
+        <p id="kok-flow-summary" class="kok-flow-summary"></p>
+        <div id="kok-chart" class="kok-chart"></div>
+        <p class="kok-small">Line: ensemble median. Band: P25–P75 ensemble spread, not a calibrated confidence interval. This is the first 72 hours of the saved run—not the next 72 hours from now. Falling flow does not mean no flooding.</p>
+        <details><summary>View saved forecast values</summary><div class="kok-table-scroll"><table><thead><tr><th>Valid time (UTC)</th><th>Median (m³/s)</th><th>P25</th><th>P75</th></tr></thead><tbody id="kok-flow-table"></tbody></table></div></details>
+      </section>
+      <details class="kok-card"><summary>Inspect source locations</summary><p>No contact or population fields are included. Pins do not show facility availability or safety.</p>
+        <div class="kok-table-scroll"><table><thead><tr><th>Source name</th><th>Role</th><th>Latitude</th><th>Longitude</th></tr></thead><tbody id="kok-context-table"></tbody></table></div>
+      </details>
+      <section class="kok-card kok-provenance"><h2>Sources and scope</h2><p id="kok-provenance"></p>
+        <p>Terrain: Copernicus DEM (DSM, including vegetation/buildings; Copernicus DEM licence). Land cover: ESA WorldCover 2021 v200 (CC BY 4.0). Discharge: GEOGLOWS v2 (CC BY 4.0). Context: the active ADPC Hub's immutable datasets. RP100 is existing static planning evidence, not an observed event or TRITON result.</p>
+        <p>Independent Kok gauge observations and historical flood validation are not included. Prepared input formats do not establish scientific accuracy.</p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
