@@ -2,6 +2,64 @@
 
 **Updated:** 17 November 2026 (active source preserved on `codex/kok-triton-research-review`; 1,376 tests pass, 2 skip).
 
+### Session summary and next-agent checklist
+
+The Kok River/TRITON research pilot is at the **code and scientific review stage**.
+Use feature branch `codex/kok-triton-research-review` in `.local/latest-app`; do not
+create a replacement from the older root `main`. Draft PR
+[#2](https://github.com/kovitad/ADPC_GRP/pull/2) contains the implementation and remains
+unmerged. GitHub `main` has not been changed by this session.
+
+Completed scope:
+
+- Protected saved-input explorer for candidate terrain, land cover, separate RP100 context,
+  local source points and saved GEOGLOWS discharge.
+- Offline, explicitly acknowledged TRITON research preparation/execution/analysis tooling;
+  API requests never execute GIS or the solver.
+- Saved simulation animation, native-cell depth inspection and Daniel's technical review
+  pack, with construction steps, rendered diagrams, references and scientific data gaps.
+- Plain-language guide and worldwide TRITON use-case research, preserving the distinction
+  between numerical execution, independent validation and operational readiness.
+- Existing local GEOGLOWS outlook / illustrated river practice and protected bank-outlook
+  commits preserved in the same review branch; see ADR-0070, ADR-0071 and ADR-0072.
+
+Validation performed before the source commit: **1,376 fast/contract/golden tests passed,
+2 PostgreSQL-only skipped**; Ruff, Node native-depth checks, JavaScript syntax checks,
+whitespace checks and source-only/common-secret-pattern scans passed. These are software
+checks, not hydrological validation. No new tests were needed for this handover-only update.
+Raw inputs, solver outputs, generated reports/PDFs, secrets and the shared `.local` symlink
+remain outside Git. The root checkout's unrelated pending files remain untouched.
+
+**Deployment caveat:** the local server was subsequently started by restarting its existing
+containers. No image was rebuilt and no container was recreated. The running image has
+**not been verified to match the feature branch exactly**; a running server does not prove
+that the latest committed code is deployed. No migration, configuration change, fresh model
+run, public warning or external data submission was performed during that restart.
+
+Next steps, in order:
+
+1. Review PR #2, including its combined River Watch and Kok scope; do not merge automatically.
+2. When authorized, rebuild from `.local/latest-app` and recreate only affected services,
+   preserving current runtime configuration, authentication settings, data and volumes.
+   Do not deploy from the old root checkout or run unnecessary migrations.
+3. Verify health/readiness, login, protected inputs/report, cross-Hub denial, animation,
+   depth inspection, review diagrams and mobile layout against the newly built image.
+4. Obtain Daniel's review of domain/reach mapping, terrain/channel assumptions, inflow,
+   initial/downstream conditions, roughness and independent observations. Agree missing
+   inputs and acceptance criteria before further scientific claims or broader rollout.
+
+The results remain **unvalidated research**, not an operational flood forecast, shelter
+safety determination or early-warning service. No scientific approval has been recorded.
+
+### Local server restarted after review branch preparation
+
+At the owner's request, started Docker Desktop and the existing `grp-desktop-db-1`,
+`grp-desktop-api-1` and `grp-desktop-worker-1` containers without recreation, rebuild,
+migration or configuration changes. App: http://127.0.0.1:8000/ (HTTP 200).
+`/api/v1/healthz` returns `ok`; `/api/v1/readyz` returns `ready` with database check true;
+login returns HTTP 303. API and database container health checks are healthy.
+This restarts the existing image, not a fresh deployment of the review branch.
+
 ### GitHub integration safety and review branch
 
 The active `.local/latest-app` worktree is now on `codex/kok-triton-research-review`,
