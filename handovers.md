@@ -2,6 +2,16 @@
 
 **Updated:** 17 November 2026 (active source preserved on `codex/kok-triton-research-review`; 1,376 tests pass, 2 skip).
 
+### New feature branch pushed for this handover
+
+At the owner's request, created and pushed `codex/kok-triton-handover-status` from
+`codex/kok-triton-research-review`, including handover commit `e4678e7` and all its
+research implementation ancestors. `.local/latest-app` now uses and tracks this new
+branch. PR #2 still targets the original research-review branch; this new branch does
+not replace or update that PR automatically. No new PR, merge, deployment or change to
+GitHub `main` was performed. The earlier branch instructions below describe the original
+review context; continue current handover work on `codex/kok-triton-handover-status`.
+
 ### Session summary and next-agent checklist
 
 The Kok River/TRITON research pilot is at the **code and scientific review stage**.
