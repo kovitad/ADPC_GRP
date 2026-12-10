@@ -23,7 +23,10 @@ passed, 2 PostgreSQL-only skipped** (no configured test database); Ruff, depende
 Node native-depth checks and diff whitespace checks passed. Docker Desktop is not running
 in this session, so deployment/browser/model checks were not repeated; earlier checks below
 are historical evidence. No service restart, data upload, model run or migration performed.
-Next: review the feature-branch PR, obtain Daniel's scientific review and agree missing data.
+Pushed source commit `2490346` to `codex/kok-triton-research-review` and opened draft
+PR [#2](https://github.com/kovitad/ADPC_GRP/pull/2) against `main`. GitHub `main` was not
+modified; the active worktree now tracks the remote feature branch. Next: review PR #2,
+obtain Daniel's scientific review and agree missing data.
 
 ### 17 November 2026: worldwide TRITON river-use research
 
