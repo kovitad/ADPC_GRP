@@ -22,7 +22,8 @@ __pycache__/
 htmlcov/
 *.egg-info/
 
-# Local runtime state
+# Local runtime state (including the active worktree's shared-artifact symlink)
+/.local
 .local/
 *.log
 

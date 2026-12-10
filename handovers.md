@@ -1,6 +1,250 @@
 # GRP MVP 1 Project Handover
 
-**Updated:** 12 November 2026.
+**Updated:** 17 November 2026 (active source preserved on `codex/kok-triton-research-review`; 1,376 tests pass, 2 skip).
+
+### GitHub integration safety and review branch
+
+The active `.local/latest-app` worktree is now on `codex/kok-triton-research-review`,
+not detached. It contains GitHub `main` at `36fbc5d`, three existing local River Watch /
+bank-outlook commits, and the pending Kok research implementation. This branch is for
+review; do not merge or deploy automatically. ADR-0070/0071/0072 retain their scientific
+and operational limitations. No database migrations or public warning behavior are added.
+
+The older root `main` remains untouched: one local-only commit (`75c1d2a`) and 156
+remote-only commits. A non-mutating merge simulation found 21 conflicting files; do not
+force-push or blindly merge it. Its committed tip is also preserved as
+`preserve/root-main-before-kok-pr-20261117`. Pending active-source files and tracked root
+changes have local backups under ignored `.local/git-safety/kok-research-20261117/`.
+Root untracked documents remain in place. Research inputs, solver outputs, private reports,
+PDFs, credentials and the `.local` symlink are excluded from the review commit.
+
+Fresh validation in an isolated Python 3.12 environment: **1,376 fast/contract/golden tests
+passed, 2 PostgreSQL-only skipped** (no configured test database); Ruff, dependency-free
+Node native-depth checks and diff whitespace checks passed. Docker Desktop is not running
+in this session, so deployment/browser/model checks were not repeated; earlier checks below
+are historical evidence. No service restart, data upload, model run or migration performed.
+Next: review the feature-branch PR, obtain Daniel's scientific review and agree missing data.
+
+### 17 November 2026: worldwide TRITON river-use research
+
+Owner asked which rivers can use TRITON effectively and for actual use cases. Added
+`docs/pilot/kok-triton-worldwide-use-cases.md`, mirrored at original-root `docs/pilot/`, and
+cross-linked the plain-language guide. Inspected full primary papers for Brays Bayou
+(2021), Conasauga (2021), Gaoping/Erren region Taiwan (2025) and Neuse (2026). DOI/OSTI
+records and public full text accessed read-only; downloaded research PDFs/text remain in
+`/tmp`, not repository data. Original model DOI/abstract checked as background only.
+
+Important distinctions: Brays forecast-inundation scores compare to a modelled rainfall-driven
+baseline; Conasauga compares to FEMA model mapping, not full ground truth; Taiwan uses
+coarse historical extent/official model comparisons with no continuous flood-level observations
+and noted levee limitations; Neuse compares external remote-sensing/hand-labelled evidence,
+and model rankings change by flood stage/benchmark. No claimed universal best river, blanket
+accuracy or proven live warning deployment. Recommends a reviewed Kok historical replay,
+local hydraulic data/observations, independent validation, then separate forecast/operations
+assessment. Brays/Neuse benchmark replication is proposed only; exact data/version/licence
+availability still needs checking. No model run, code/deployment change or approval. Docs-only
+mirror/link/whitespace checks; existing test count is unchanged, not freshly rerun.
+
+### 17 November 2026: plain-language TRITON guide
+
+Owner requested a beginner-friendly Markdown explanation of our simulation and why it cannot
+yet be called suitable for early warning. Added `docs/pilot/kok-triton-plain-language-guide.md`
+in this active worktree and mirrored the same file in the original workspace's `docs/pilot/`.
+Covers basic model/input concepts, actual six-step workflow, depth-readout interpretation,
+software success versus scientific accuracy, missing local hydraulic/observational evidence,
+forecast lead time versus compute time, operational responsibilities and a next-step checklist
+for Daniel. Includes safe wording and references. No new model run, app/runtime change or
+scientific acceptance. Documentation-only checks: mirrors identical and Git diff whitespace
+clean; existing 1,376-test result is unchanged, not a fresh test run for this documentation.
+
+### 17 November 2026: on-page methods, references and diagrams for Daniel
+
+Owner requested reference links, build steps, model/API explanations and diagrams on the
+simulation page so Daniel can review suitability, gaps and data needs. Deployed on the SAME
+protected URL http://127.0.0.1:8000/api/v1/pilot/kok-research/experiment. Top section links jump
+to run facts, diagrams, steps, API roles, questions for Daniel and references. Native hover,
+slider and animation retained. No model rerun, API/worker/DB restart, migration or new route.
+
+Added offline `scripts/kok_review_metadata.py` and partial templates
+`kok-research-review.html` / `kok-research-review.js`. Analyzer derives facts/configuration,
+input/raw-depth/code hashes from checked run evidence, not hand-entered approval. Excludes
+raw execution command/environment/cookies/contacts. Metadata tests enforce completed,
+explicitly unvalidated status and input provenance. Original preparation-status field remains
+an immutable before-run record; execution/output checks establish actual completion.
+
+Page now includes actual 30 m case/forcing/image/source facts, seven build steps, rendered
+pipeline/domain/source/hover/API/gate diagrams, source-reference links, exact configuration
+and local reproduction, and an actionable gap/data-request table. Explicitly distinguishes
+GEOGLOWS HTTP discharge, offline Docker TRITON executable (NO TRITON HTTP API here), and
+GRP's saved-data/report GETs. Context-only WorldCover/GRP/RP100 data are not misrepresented
+as model inputs. Dated source API request was checked read-only and matches saved first
+median/start date. Public documentation links checked; mutable docs not pinned-build approval.
+
+Print/save-PDF option includes references, all technical details, commands and hashes. Local
+12-page A4 test export: `.local/kok-river-review/daniel-review.pdf` (ignored). Page warns
+localhost is not externally accessible, do not share cookies, no approval/sharing is recorded.
+No PDF/public feed endpoint or external transmission. Daniel needs a manual PDF/local review.
+
+Current fine-case artifacts `results-review-v3/` / `report-package-review-v3/`; v1/v2 review
+packages superseded. Original run results intact. Managed private HTML/metadata pair updated,
+305,557-byte HTML; pre-review backup `experiment_report.before-review-v1.{html,json}`.
+ADR-0072 and experiment guide amended. Implementation remains in this detached worktree,
+uncommitted; never commit `.local` symlink, model artifacts, raw data or secrets.
+
+Validation: **1,376 fast/contract/golden pass, 2 PostgreSQL-only skip**, 12 unittest subtests;
+Ruff/Node pass. Browser verified six sections, 14 reference links, four forcing rows, 28 hash
+rows, source marker inside conceptual grid, mobile/no overflow, preserved raw-cell hover,
+zero page/CSP errors/failed local requests; anonymous report 401. PDF text confirms all review
+sections, rendered diagram labels, references, config and commands. Screenshots
+`.local/kok-river-review/browser/daniel-review-{diagrams,phone}.png`. Temporary test-cookie
+file removed before handover. Original-root handover also updated. Still no scientific validation.
+
+Next: owner review with Daniel, agree actual domain/event/acceptance criteria, request missing
+hydraulic and independent observation data; do not treat reading/printing as model approval.
+
+### 17 November 2026: simulation depth on hover and tap deployed
+
+Owner requested flood depth when pointing at the river. Added native-cell depth inspection
+to the existing protected experiment report at
+http://127.0.0.1:8000/api/v1/pilot/kok-research/experiment. Hover or tap shows simulated
+depth, frame elapsed time and cell size/identity; slider/playback updates the selected point.
+It reads actual saved 30 m grid values, NOT PNG colours or a measured gauge. Zero,
+sub-colour-cutoff depth, outside-domain and unavailable states are explicitly distinct.
+
+Changed offline analyzer plus `scripts/templates/kok-triton-research.html`, added
+`scripts/templates/kok-depth-probe.js`. All positive native depths are embedded sparsely
+(including <0.1 m), with actual grid transform and verified all-cells-valid flag. Pinned
+Proj4 2.12.1 projects WGS84 pointer to native EPSG:32647, containing-cell lookup only,
+no interpolation. Unknown/outside locations never become zero or a safety finding.
+No web GIS, model rerun or new API route.
+
+Fine-case new artifacts: `results-hover-v3/` and `report-package-hover-v3/` under
+`.local/kok-river-pilot/experiments/point-inflow-30m-n004-v1/`. Original solver outputs and
+results retained. Superseded hover v1/v2 artifacts remain private/ignored. Validated with
+existing running-image report reader; current private report is 268,748 bytes. Replaced only
+`/srv/grp/data/research/kok/current/experiment_report.{html,json}`; original pre-hover backup
+is `experiment_report.before-hover-v2.{html,json}`. NO API/worker/DB restart or migration.
+
+Validation: **1,367 fast/contract/golden pass, 2 PostgreSQL-only skip**, 12 unittest subtests.
+Ruff and dependency-free Node native-cell lookup checks pass. Real browser independently
+compares raw solver cells: 3.31 m at +6 h → 1.80 m at +0.5 h, 0.02 m below colour cutoff,
+0.00 m dry cell, outside has no depth. Tooltip visible, mobile tap works, no phone overflow,
+page or CSP errors. Screenshots `.local/kok-river-review/browser/triton-depth-hover-{desktop,phone}.png`.
+ADR-0072 amended and experiment guide updated. Temporary test-cookie file deleted before
+handover; original-root handover updated. Model still unvalidated, never a warning/forecast.
+
+### 17 November 2026: actual TRITON experiments completed and animation deployed
+
+Owner explicitly requested trying the model for research despite unresolved inputs, then
+asked to continue and finish. Completed **three actual six-hour TRITON runs on real Chiang Rai
+surface terrain**, not merely the synthetic example or input viewer:
+
+| Case in `.local/kok-river-pilot/experiments/` | Grid | Uniform n | Wall time | Final saved max depth | Final simulated area ≥0.1 m |
+| --- | --- | --- | --- | --- | --- |
+| `point-inflow-n004-v1` | 120 m, 175×139 | 0.04 | 2.67 s | 4.905 m | 0.8784 km² |
+| `point-inflow-n008-v1` | 120 m, 175×139 | 0.08 | 2.78 s | 4.909 m | 0.8784 km² |
+| `point-inflow-30m-n004-v1` | 30 m, 700×556 | 0.04 | 97.83 s | 3.309 m | 1.1475 km² |
+
+These are **uncalibrated point-inflow scenarios, NOT a Kok forecast or historical validation**.
+Saved candidate GEOGLOWS 430480691 median Q = 96.7/87.8/79.5 m³/s at 0/3/6 h, with
+9 h lookahead. Initially dry/zero discharge, uniform hypothetical roughness, a single interior
+cell source, simplified open edges, no downstream stage, surveyed bed, other inflows or
+operations. Grid/source-footprint changes confound comparison; not a convergence proof.
+Original candidate-bundle scientific blockers remain unchanged. No warning/safety claims.
+
+**Open in app:** http://127.0.0.1:8000/kok-research.html → **View actual TRITON experiment
+and animation**, or http://127.0.0.1:8000/api/v1/pilot/kok-research/experiment.
+ADPC Hub Admins/Platform Admins only. The input page now correctly says “Input layers, not
+TRITON results”; its separate report shows the actual fine-grid run, 12 frames/30-minute
+slider and Play/pause, depth legend, explicit assumptions and no-forecast label.
+
+Implementation in this active detached worktree: new scripts
+`prepare_kok_triton_experiment.py`, `run_kok_triton_research.py`,
+`analyze_kok_triton_research.py`, template `scripts/templates/kok-triton-research.html`,
+new fast safeguards, protected report route/core validation/permission-matrix extension.
+All preprocessing/execution stays offline; GET only serves bounded hashed HTML. Default-off,
+dev-only research gate and cross-Hub denial retained; private/no-store/nosniff/CSP headers.
+ADR-0072 and full evidence/reproduction: `docs/adr/0072-kok-experiments-use-explicit-unvalidated-assumptions.md`,
+`docs/pilot/kok-triton-first-experiments.md`. No database migrations or runtime model launcher.
+
+Pinned model image unchanged, source revision inspected as
+`8d32d83f2f8f421633c8d0b4e0ae7979ef89e9d1`. Confirmed pinned code expects hydrograph
+hours (converts internally), coordinate CSVs and adds Q to one cell. Each run isolated:
+no network/GRP/secrets/socket mounts, 2 CPU/2 GB/no extra swap, 2 MPI ranks, 300 s timeout,
+all capabilities dropped. Exit 0/no OOM for all; 12 frames each, correct shapes/times,
+all saved depths finite/nonnegative; logs/config/inputs/execution metadata/hashes retained.
+Each `results/` has georeferenced TIFFs, previews, maximum-over-saved-frames and HTML.
+All input/result hashes rechecked. Nominal inflow volume 1,899,720 m³; final retained minus
+nominal approximately +70.18/+69.76/+19.11 m³—consistency evidence, not scientific approval.
+Incomplete first coarse visualization pass is under `analysis-incomplete-v1/` (NumPy scalar
+conversion fixed); completed `results/` only used. Trial containers removed; image retained.
+
+Fine-case `report-package/` privately imported into managed storage as
+`/srv/grp/data/research/kok/current/experiment_report.{html,json}`. API image rebuilt with
+`compose build migrate` (build only), API alone recreated preserving prior substitutions.
+Worker/DB/volumes not recreated, all nine active baseline IDs verified unchanged, health `ok`.
+Previous input-viewer API image retained as `grp-api:kok-inputs-before-experiment` for rollback.
+API restart may require reconnecting Global Risk; no external submissions/public warnings.
+
+**Validation:** 1,361 fast/contract/golden tests pass, 2 PostgreSQL-only skip, 12 unittest
+subtests pass; Ruff clean, JS parses. Real signed-in browser opened the app link and report,
+verified six-hour frame/image change, animation advance/pause, 390 px phone/no overflow,
+zero page/CSP errors or failed local requests; anonymous report 401. Screenshots:
+`.local/kok-river-review/browser/triton-experiment-{desktop,phone}.png`. Temporary test-cookie
+file deleted. Changes uncommitted in this worktree; do not commit `.local` symlink or data.
+Original-root handover also updated.
+
+**Next research:** owner inspect animation, then review source/reach placement, channel and
+initial/downstream conditions, source-footprint/boundary sensitivity, and acquire independent
+observations for a historical replay. Do not promote these runs to flood predictions.
+
+### 17 November 2026: Kok research inputs integrated into the local app
+
+Owner requested seeing the prepared Kok data inside the real web app. Implemented and
+locally deployed **http://127.0.0.1:8000/kok-research.html**. Access via Live → Kok River
+research inputs or the River Watch link. ADPC Hub Admins and Platform Admins only;
+planners/other-Hub Admins are denied. This is an **input explorer, not a Kok simulation**.
+
+- Code lives in this detached `.local/latest-app` deployment worktree (base `36fbc5d`),
+  not the older original-root API source. Changes are uncommitted; do not commit the
+  untracked `.local` symlink or ignored datasets/secrets.
+- New protected snapshot/image routes in `api/kok_research.py`, bounded strict schema/hash
+  reader in `core/kok_research.py`, page `web/kok-research.*`; permission matrix updated.
+  `KOK_RESEARCH_ENABLED` defaults false and also requires dev; desktop Compose enables it.
+  Explicit ADPC Admin/Platform authorization and private/no-store responses. No GIS,
+  external requests or solver runs in web requests; no public feed/download route.
+- Offline `scripts/package_kok_research_view.py` packages source terrain, land cover and
+  static RP100 into correctly reprojected Web-Mercator PNGs. Normalized context fields
+  exclude contacts/raw attributes. Viewer displays 20 shelters, 167 village points,
+  10 volunteer centres, 2 warning resources inside the city rectangle—not flooded counts.
+  Saved charts show three unreviewed reaches, with 24 first-72-hour values each, not
+  a rolling next-72-hour forecast. Research/no-simulation caveats and blockers stay visible.
+- Current package `.local/kok-river-pilot/web-view-v1/` installed privately at
+  `/srv/grp/data/research/kok/current/` in the existing managed-data volume. No source data
+  copied into Git/image/public web. Preparation script/tests and research-assessment docs
+  from the original workspace were copied into this worktree for a coherent handoff.
+- **Build trap:** `compose build api` is a no-op because API has no build definition;
+  use `compose build migrate` to build the shared image, without running migrations.
+  API alone recreated with prior runtime substitutions preserved (no values printed).
+  Worker, database and volumes left untouched; all nine baseline IDs independently
+  verified unchanged and active after rollout. API health `ok`, migration remains 0028.
+- Carried forward Mac non-root permission fix: `chmod -R a+rX /app` in Dockerfile.
+  API restart may clear in-memory Global Risk authentication; reconnect if needed.
+- **Validation:** 1,329 fast/contract/golden tests pass, 2 PostgreSQL-only skip; Ruff clean
+  on touched Python; JS parses. Real authenticated Playwright browser verified all three
+  backgrounds, three reach charts, point toggle, navigation, 390 px phone layout (no
+  horizontal overflow), no page errors or failed local requests. Anonymous page/API denied.
+  Screenshots: `.local/kok-river-review/browser/`. Temporary test-session file deleted.
+- ADR-0071: `docs/adr/0071-kok-research-viewer-serves-only-prepared-inputs.md`.
+  Architecture, deployment and reproduction guide: `docs/pilot/kok-research-viewer.md`.
+  Original-root `handovers.md` also updated. No migrations, external submissions, public
+  records, warnings, forecast-impact scores or Kok model runs.
+
+**Next:** owner opens page; then hydrologist approves actual Kok domain/reach-boundary
+mapping and obtains independent observed event/gauge evidence, suitable channel/structure
+terrain, roughness and initial/downstream conditions. Never treat RP100 as a current
+forecast or auto-fill missing coefficients to make a model run.
+
 - **12 November 2026 (evening): committed on branch `feat/geoglows-3day-infographic`** (not
   pushed; the owner pushes). Commit 1 holds the GEOGLOWS 72-hour window, the outlook
   infographic, the illustrated village and the geoglow plan and concept art. Commit 2 holds the

@@ -1,0 +1,277 @@
+<section id="review" class="review-pack" aria-labelledby="review-heading">
+  <div class="review-heading">
+    <div><p class="review-eyebrow">Technical and scientific discussion pack</p>
+      <h2 id="review-heading">For Daniel: how we built this experiment</h2></div>
+    <button type="button" id="print-review">Print / save as PDF</button>
+  </div>
+  <p>This page records an executed research case, not a claim that the Kok model is ready.
+    Please review domain suitability, assumptions, missing inputs and acceptance criteria.</p>
+  <p class="review-callout"><strong>Local and protected:</strong> this localhost address is not
+    externally accessible to Daniel. Review together or save a PDF for him. Do not send session
+    cookies. Reading or printing this pack does not record scientific approval.</p>
+
+  <section id="build-review">
+    <h3>1. What actually ran</h3>
+    <dl id="review-facts" class="review-facts"></dl>
+    <p><strong>Engineering checks passed; scientific validation has not been performed.</strong>
+      Successful execution and finite depth maps do not prove flood extent, depth or arrival accuracy.
+      The preparation record was captured before execution; the completed execution record and
+      output checks, not its old preparation-status field, establish that a run occurred.</p>
+    <div class="review-table"><table>
+      <caption>Saved forcing used in this scenario—not measured discharge</caption>
+      <thead><tr><th>Scenario hour</th><th>Saved forecast valid time (UTC)</th>
+        <th>Median discharge (m³/s)</th><th>Use</th></tr></thead>
+      <tbody id="review-forcing"></tbody>
+    </table></div>
+    <p>Only six hours were simulated. The later forcing point brackets the solver's interpolation
+      lookahead. Time zero resets to a dry model state; this is not a reproduced observed event.</p>
+  </section>
+
+  <section id="diagrams-review">
+    <h3>2. Actual data-to-result pipeline</h3>
+    <ol class="review-flow" aria-label="Actual offline execution and result-viewing pipeline">
+      <li><strong>Public source data</strong><span>Copernicus surface terrain + saved GEOGLOWS discharge</span></li>
+      <li><strong>Offline preparation</strong><span>Projected grid, ASCII terrain, source CSV, hydrograph and configuration</span></li>
+      <li><strong>Isolated TRITON executable</strong><span>Pinned Docker image; 2 MPI ranks; no network or GRP secrets</span></li>
+      <li><strong>Saved depth output</strong><span>12 native-grid frames + three test-point time series</span></li>
+      <li><strong>Offline analysis</strong><span>Shape/time/value checks, georeferencing, previews, native-cell lookup and hashes</span></li>
+      <li><strong>Private GRP storage → API → browser</strong><span>Authenticated read-only report; no model execution on page load</span></li>
+    </ol>
+    <p>WorldCover, shelters, village points and RP100 are context in the input explorer.
+      They were <strong>not</strong> used to drive this simulation or calculate a risk score.</p>
+
+    <h4>Domain and source assumptions</h4>
+    <figure class="review-diagram">
+      <svg viewBox="0 0 900 550" role="img" aria-labelledby="domain-title domain-desc">
+        <title id="domain-title">Rectangular experimental domain and interior point source</title>
+        <desc id="domain-desc">A rectangular model grid with open edges, a single interior water
+          source, initially dry conditions and no surveyed channel. Not an approved Kok basin.</desc>
+        <defs><marker id="domain-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3"
+          orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#236553"/></marker></defs>
+        <rect x="220" y="65" width="500" height="397.14" fill="#eef4ee" stroke="#5a7868"
+          stroke-width="2" stroke-dasharray="9 5"/>
+        <text x="470" y="28" text-anchor="middle">Open edges; no measured downstream stage</text>
+        <text x="470" y="52" text-anchor="middle" id="review-domain-width"></text>
+        <text x="470" y="105" text-anchor="middle">Initially dry: h = 0; initial discharge = 0</text>
+        <text x="470" y="138" text-anchor="middle">No surveyed channel bed or channel carving</text>
+        <circle id="review-source-dot" cx="320" cy="280" r="9" fill="#bb7a2d" stroke="#70451d"/>
+        <line id="review-source-arrow" x1="80" y1="280" x2="305" y2="280" stroke="#236553"
+          stroke-width="3" marker-end="url(#domain-arrow)"/>
+        <text id="review-source-label" x="75" y="255">One-cell water injection</text>
+        <text x="470" y="415" text-anchor="middle">Roughness is an assumed uniform coefficient</text>
+        <text x="470" y="443" text-anchor="middle">River identity / flow direction await review</text>
+        <text x="470" y="500" text-anchor="middle" id="review-domain-height"></text>
+        <text x="470" y="530" text-anchor="middle">Conceptual setup; not a surveyed river cross-section or basin boundary</text>
+      </svg>
+      <figcaption id="review-domain-caption"></figcaption>
+    </figure>
+
+    <h4>How the number under the mouse is obtained</h4>
+    <ol class="review-flow review-flow-small" aria-label="Native-cell hover depth lookup">
+      <li><strong>Mouse / tap location</strong><span>Longitude and latitude, WGS84</span></li>
+      <li><strong>Project to UTM 47N</strong><span>Proj4 → native EPSG:32647 coordinates</span></li>
+      <li><strong>Select containing cell</strong><span>Actual grid transform; no interpolation</span></li>
+      <li><strong>Read selected saved H frame</strong><span>Depth in metres—not ground elevation, gauge stage or PNG colour</span></li>
+    </ol>
+    <p>All positive native depths are retained, including values below the 0.1 m display cutoff.
+      Zero means zero in this verified complete model grid; outside/unavailable is not zero.
+      Displaying centimetres does not establish centimetre accuracy.</p>
+  </section>
+
+  <section id="steps-review">
+    <h3>3. Step by step: how this case was built</h3>
+    <ol class="review-steps">
+      <li><strong>Bound the experiment.</strong> Start with a Chiang Rai city research rectangle,
+        not an approved catchment. Public reach lookups and network lines identified candidates;
+        a hydrologist has not confirmed the chosen reach or source as the correct Kok inflow.</li>
+      <li><strong>Prepare terrain.</strong> Mosaic Copernicus N19/E099 and N20/E099 DSM tiles,
+        project to UTM 47N and align a 30 m grid. Reject missing/nonfinite cells. Crop trailing
+        rows/columns for the common experiment extent. No surveyed bathymetry or hydraulic
+        conditioning was added. The DSM includes vegetation/buildings; local vertical-datum
+        compatibility remains unreviewed.</li>
+      <li><strong>Save forcing.</strong> Retain the GEOGLOWS candidate's dated response, use its
+        median discharge, and write comma-separated time/discharge values. This pinned TRITON
+        build expects hydrograph time in <em>hours</em> and converts internally to seconds.</li>
+      <li><strong>Declare hypothetical hydraulics.</strong> Set uniform Manning roughness,
+        initially dry depth/zero discharge, one interior source and open edges. These are
+        explicit research assumptions—not measured conditions or an approved rating curve.
+        Land-cover-based roughness was not calibrated.</li>
+      <li><strong>Convert and run.</strong> Write the DEM as an ASCII grid, the source/observation
+        coordinate files and actual configuration. Launch the pinned Docker executable offline,
+        using 2 CPUs, 2 GB memory/no extra swap, 2 MPI ranks and a 300 s timeout. Inputs are
+        read-only; only the dedicated host output directory is mounted writable. No GRP
+        database/secrets/socket are mounted into the model container.</li>
+      <li><strong>Check outputs.</strong> Require successful non-OOM exit, completion log,
+        expected grid shapes and saved times, finite nonnegative depths and input/result hashes.
+        Compare retained volume with nominal inflow as a consistency check—not a complete
+        scientific water-balance validation. No observed-event accuracy metrics were scored.</li>
+      <li><strong>Package for viewing.</strong> Georeference saved grids, render Web-Mercator
+        PNGs and encode native depths. Generate a bounded, hash-checked HTML report in private
+        managed storage. The browser reads it through GRP; no live TRITON service is called.</li>
+    </ol>
+    <p>The two coarse 120 m cases explored roughness 0.04/0.08. Grid changes also change the
+      source-cell footprint, so comparison with the 30 m case is not a clean convergence study.
+      Three arbitrary test points are not observed gauge stations.</p>
+    <p id="review-volume"></p>
+  </section>
+
+  <section id="apis-review">
+    <h3>4. APIs and model execution: three different connections</h3>
+    <p class="review-callout"><strong>There is no TRITON HTTP model API in this implementation.</strong>
+      TRITON is run as a Docker-hosted executable by an offline Python runner. The GRP endpoints
+      below serve saved inputs/results; they do not trigger or refresh the model.</p>
+    <div class="review-table"><table>
+      <thead><tr><th>Connection</th><th>Exact interface</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>GEOGLOWS external HTTP API</td><td><a id="review-dated-api" target="_blank" rel="noopener noreferrer"></a></td>
+          <td>Dated modelled river discharge. Opening it is a read-only upstream query;
+            it does not change the saved experiment. Service retention/availability can change.</td></tr>
+        <tr><td>TRITON model execution</td><td><code>python3 -m scripts.run_kok_triton_research</code></td>
+          <td>Offline CLI → bounded Docker container → <code>mpirun -n 2</code> →
+            <code>triton.exe</code>. No HTTP model endpoint, no web Run button.</td></tr>
+        <tr><td>GRP prepared-input API</td><td><a href="/api/v1/pilot/kok-research" target="_blank" rel="noopener">GET /api/v1/pilot/kok-research</a></td>
+          <td>Saved JSON: input layers, local context and candidate forecasts—not TRITON flood depths.</td></tr>
+        <tr><td>GRP experiment-report API</td><td><a href="/api/v1/pilot/kok-research/experiment" target="_blank" rel="noopener">GET /api/v1/pilot/kok-research/experiment</a></td>
+          <td>This precomputed HTML, animation and embedded native depth arrays.
+            No model/network/GIS execution in the request.</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="review-flow review-flow-small" aria-label="Actual browser request sequence">
+      <li><strong>Browser GET</strong><span>Existing same-origin session cookie</span></li>
+      <li><strong>GRP authorization</strong><span>Dev feature gate + ADPC Hub Admin or Platform Admin</span></li>
+      <li><strong>Read + verify private report</strong><span>Bounded file, hash, successful-run/unvalidated metadata</span></li>
+      <li><strong>Return saved HTML</strong><span>Private/no-store; render frames and hover locally</span></li>
+    </ol>
+    <p>Anonymous requests return 401; another Hub's Admin is denied. No public model feed or
+      anonymous share link was added. Do not share cookies or authenticated cURL headers.</p>
+    <details><summary>Read-only examples and exact local reproduction steps</summary>
+      <h4>Public dated discharge request</h4><pre id="review-curl"></pre>
+      <h4>Inspect saved inputs in a signed-in browser console</h4>
+      <pre>const response = await fetch("/api/v1/pilot/kok-research", {
+  credentials: "same-origin"
+});
+console.log(response.status, await response.json());</pre>
+      <h4>Reproduce a new research run—not launched by this page</h4>
+      <p>From the active deployment worktree, use a GDAL/NumPy-capable Python, Docker and a
+        fresh output folder. Local source changes are uncommitted; do not assume remote main
+        contains this exact implementation.</p>
+      <p>Inside the pinned container, the runner invokes
+        <code>./triton_run.sh /research/scenario.cfg 'mpirun -n 2'</code>.
+        The wrapper runs <code>triton.exe</code>; this is executable invocation, not HTTP.</p>
+      <pre># From the original workspace root
+cd .local/latest-app
+
+python3 -m scripts.prepare_kok_triton_experiment \
+  --bundle .local/kok-river-pilot/city-research-v2 \
+  --output .local/kok-river-pilot/experiments/review-next \
+  --coarsening-factor 1 --manning-n .04 \
+  --acknowledge-unvalidated-research
+
+python3 -m scripts.run_kok_triton_research \
+  --case .local/kok-river-pilot/experiments/review-next \
+  --acknowledge-unvalidated-research
+
+python3 -m scripts.analyze_kok_triton_research \
+  --case .local/kok-river-pilot/experiments/review-next
+
+python3 -m scripts.analyze_kok_triton_research \
+  --case .local/kok-river-pilot/experiments/review-next \
+  --report-output .local/kok-river-pilot/experiments/review-next/report-package</pre>
+      <h4>Actual solver configuration used</h4><pre id="review-config"></pre>
+    </details>
+  </section>
+
+  <section id="gaps-review">
+    <h3>5. Questions for Daniel and data needed next</h3>
+    <p><strong>Discussion decision, not an approval record:</strong> Is this a useful numerical
+      starting experiment? What must change before an event replay, and what evidence is needed
+      before calling it a forecast? No scientific acceptance is recorded by this page.</p>
+    <div class="review-table"><table>
+      <thead><tr><th>Gap / review question</th><th>Current case</th><th>Data or decision requested</th></tr></thead>
+      <tbody>
+        <tr><td>Domain and flood mechanism</td><td>City rectangle; not a reviewed Kok hydraulic domain.</td>
+          <td>Choose the corridor, flood mechanism and adequate upstream/downstream extent,
+            including cross-border influences where relevant. Confirm TRITON suitability.</td></tr>
+        <tr><td>River identity and inflow placement</td><td>Unreviewed GEOGLOWS candidate; one interior-cell injection without prescribed momentum.</td>
+          <td>Verify main stem, tributaries, routing direction and boundary locations. Decide
+            whether point injection is defensible or an appropriate distributed/boundary inflow is needed.</td></tr>
+        <tr><td>Terrain / channel / structures</td><td>Surface DSM, no surveyed channel bed, no added bridge/levee/control representation.</td>
+          <td>Assess terrain resolution/error and vertical datum. Obtain channel cross-sections,
+            bathymetry and relevant bridge, embankment, drainage and structure details.</td></tr>
+        <tr><td>Initial conditions and spin-up</td><td>Entire grid dry, zero discharge.</td>
+          <td>Observed initial stage/discharge and compatible datums; decide wet-channel
+            initialization and spin-up needed for the chosen event.</td></tr>
+        <tr><td>Downstream / lateral conditions and controls</td><td>Open edges, no measured downstream stage or other forcing.</td>
+          <td>Identify required stage/backwater conditions, tributary/runoff hydrographs and
+            relevant releases, gates, pumps or controls. Do not invent unavailable values.</td></tr>
+        <tr><td>Roughness and flow bias</td><td>Uniform hypothetical n; uncalibrated global-model discharge.</td>
+          <td>Justify parameter zones/ranges, compare GEOGLOWS with gauge discharge and decide
+            calibration/bias treatment. WorldCover is a possible input, not a coefficient table.</td></tr>
+        <tr><td>Independent validation event</td><td>No Kok gauge observations or observed inundation used.</td>
+          <td>Choose a historical flood; obtain stage/flow records with locations, timestamps,
+            units/datums, high-water marks, inundation extent/timing and independent validation coverage.</td></tr>
+        <tr><td>Numerical and scientific acceptance</td><td>Shape/time/finite-value checks only; coarse/fine source footprints differ.</td>
+          <td>Agree metrics/tolerances in advance for depth, extent, timing and water balance.
+            Review timestep, grid, roughness, boundary and source-footprint sensitivity.</td></tr>
+        <tr><td>Reproducibility / operations</td><td>Pinned demo image, one local timing trial; manual offline runs.</td>
+          <td>Review source/licence/build provenance. Pin dependencies and a complete input
+            release; benchmark the approved domain. Automated worker scheduling is future work.</td></tr>
+      </tbody>
+    </table></div>
+    <h4>Minimum next research milestone</h4>
+    <ol class="review-flow review-flow-small" aria-label="Proposed validation gates">
+      <li><strong>Agree domain + event</strong><span>Named scientific reviewer and intended use</span></li>
+      <li><strong>Complete input evidence</strong><span>Terrain/channel, flows, initial and downstream conditions</span></li>
+      <li><strong>Replay and evaluate</strong><span>Independent observations and pre-agreed metrics</span></li>
+      <li><strong>Document review decision</strong><span>Limitations, acceptable use and remaining work</span></li>
+    </ol>
+    <p>Operational early warning is a separate gate: timely observed/forecast feeds, demonstrated
+      forecast lead-time skill and latency, approved local thresholds, authorized agency review,
+      monitoring, communication and failure procedures. These are not proved by this experiment.</p>
+  </section>
+
+  <section id="references-review">
+    <h3>6. References and data roles</h3>
+    <p>These are documentation/data links, not scientific endorsement of this case. Online
+      documentation can move or differ from the pinned binary; the actual image and inspected
+      source revision below are the implementation record.</p>
+    <ul class="review-references">
+      <li><a href="https://triton.ornl.gov/" target="_blank" rel="noopener noreferrer">TRITON project</a>;
+        <a href="https://triton-ornl.readthedocs.io/latest/introduction.html" target="_blank" rel="noopener noreferrer">model scope</a>,
+        <a href="https://triton-ornl.readthedocs.io/latest/simulation_setup.html" target="_blank" rel="noopener noreferrer">input setup</a>,
+        <a href="https://triton-ornl.readthedocs.io/latest/configuration_reference.html" target="_blank" rel="noopener noreferrer">configuration reference</a>,
+        <a href="https://triton-ornl.readthedocs.io/latest/docker_run.html" target="_blank" rel="noopener noreferrer">Docker example</a>.
+        Used for hydraulic execution; not a complete forecast or warning service.</li>
+      <li><a href="https://registry.opendata.aws/geoglows-v2/" target="_blank" rel="noopener noreferrer">GEOGLOWS v2 open-data registry</a> and
+        <a href="https://geoglows.readthedocs.io/en/latest/api-documentation/data.html" target="_blank" rel="noopener noreferrer">data API documentation</a>.
+        CC BY 4.0; used as saved modelled discharge. Retrospective simulated flows are not observations.</li>
+      <li><a href="https://registry.opendata.aws/copernicus-dem/" target="_blank" rel="noopener noreferrer">Copernicus DEM public AWS collection</a> and
+        <a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_DEM_GLO30" target="_blank" rel="noopener noreferrer">DSM/vertical-reference documentation</a>.
+        Used as candidate surface terrain. AWS collection release and Copernicus DEM licence apply;
+        it is not surveyed bare-earth/channel bathymetry. Pin the source edition.</li>
+      <li><a href="https://developers.google.com/earth-engine/datasets/catalog/ESA_WorldCover_v200" target="_blank" rel="noopener noreferrer">ESA WorldCover 2021 v200</a>.
+        CC BY 4.0; prepared land-cover context, <strong>not used as roughness in this run</strong>.</li>
+      <li><a href="https://documentation.dataspace.copernicus.eu/APIs/OData.html" target="_blank" rel="noopener noreferrer">Copernicus Data Space radar catalog API</a>.
+        Candidate validation-data discovery only. September 2024 radar acquisition listings
+        are not processed flood maps or validation of this November-forcing experiment.</li>
+      <li><a href="https://gdal.org/en/stable/" target="_blank" rel="noopener noreferrer">GDAL</a> and
+        <a href="https://proj4js.org/" target="_blank" rel="noopener noreferrer">Proj4js</a>.
+        Preprocessing/display and native-cell coordinate lookup, not scientific validation.</li>
+      <li><a href="/kok-research.html">GRP prepared-input explorer</a>.
+        Local shelters, villages, resources and static RP100 scenario are separate context;
+        none establishes a shelter's safety or today's flooding.</li>
+    </ul>
+  </section>
+
+  <details id="audit-review">
+    <summary>7. Audit trail: model image, source revision and file hashes</summary>
+    <p>These identify the local run and inputs. They are not a certified release, licence
+      clearance or scientific sign-off. Only whitelisted run evidence is included—no cookies,
+      keys, contacts or raw environment variables.</p>
+    <dl id="review-audit-facts" class="review-facts"></dl>
+    <div class="review-table"><table>
+      <thead><tr><th>Input / raw depth / local implementation file</th><th>SHA-256</th></tr></thead>
+      <tbody id="review-hashes"></tbody>
+    </table></div>
+  </details>
+</section>

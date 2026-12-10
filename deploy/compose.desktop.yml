@@ -43,6 +43,8 @@ services:
       # ADR-0006: Admin data inspector over the read-only source folder below.
       DATA_INSPECTOR_ENABLED: "true"
       DATA_IN_ROOT: /srv/grp/data-in
+      # ADR-0071: saved, protected research inputs; never executes TRITON.
+      KOK_RESEARCH_ENABLED: "true"
       # Local-only pilot: ZIP upload is quarantined in the shared data volume.
       SHELTER_BROWSER_UPLOAD_ENABLED: "true"
       # ADR-0038: the worker pulls Floodboard's open exports for the Bangkok flood pilot. Local only.

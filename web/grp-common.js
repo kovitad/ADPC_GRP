@@ -151,6 +151,7 @@ window.GRP = (() => {
         // The pilot registry: one entry per pilot. `access` says who may see it.
         { key: "pilot", label: "Bangkok and Nonthaburi flood", note: "live", href: "/flood.html", attr: "data-pilot-menu", access: "flood", hidden: true },
         { key: "river", label: "River Watch (GEOGLOWS)", note: "live", href: "/pilot.html", attr: "data-river-menu", access: "admin", hidden: true },
+        { key: "kok", label: "Kok River research inputs", note: "research", href: "/kok-research.html", access: "adpc_admin", hidden: true },
         { key: "air", label: "Southeast Asia air quality", note: "soon", href: "/air-quality.html", attr: "data-air-menu", access: "admin", hidden: true, soon: true },
       ],
     },
@@ -180,6 +181,7 @@ window.GRP = (() => {
     "/data-preview.html": "data",
     "/data-library.html": "library",
     "/pilot.html": "river",
+    "/kok-research.html": "kok",
     "/flood.html": "pilot",
     "/air-quality.html": "air",
   };
@@ -394,6 +396,9 @@ window.GRP = (() => {
         nav.querySelectorAll(".grp-menu__panel [data-nav]").forEach((link) => {
           const spec = NAV_ITEMS.flatMap((group) => group.items || []).find((i) => i.key === link.dataset.nav);
           if (spec && spec.access === "admin") link.hidden = !isAdmin;
+          if (spec && spec.access === "adpc_admin") {
+            link.hidden = !(identity.is_platform_admin || identity.memberships.some((m) => m.hub_code === "adpc" && m.role === "admin"));
+          }
         });
         const floodLink = nav.querySelector('[data-nav="pilot"]');
         if (isAdmin) {

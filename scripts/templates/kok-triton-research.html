@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRITON research experiment</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/proj4@2.12.1/dist/proj4.js"></script>
+<style>
+body { font:16px system-ui; max-width:1100px; margin:25px auto; padding:0 18px; color:#234237; }
+#map { height:560px; border:1px solid #aaa; }
+aside { padding:18px; background:#fff2d7; border-left:5px solid #bb8a36; }
+input { width:100%; } li { margin:8px 0; } #stat { font-weight:650; }
+small { color:#586d64; }
+#probe { padding:12px 15px; background:#edf4f0; border:1px solid #c7d8ce; border-radius:6px; }
+.research-depth-tooltip {
+  white-space:normal; width:240px; max-width:65vw; font:14px system-ui; line-height:1.4;
+}
+.review-nav { display:flex; flex-wrap:wrap; gap:10px 18px; margin:16px 0; }
+.review-nav a { color:#235e4d; }
+.review-pack { margin-top:38px; border-top:3px solid #b8cfc1; padding-top:20px; line-height:1.6; }
+.review-pack section { margin:30px 0; scroll-margin-top:20px; }
+.review-pack h3 { margin:25px 0 12px; font-size:1.3rem; }
+.review-heading { display:flex; justify-content:space-between; align-items:center; gap:15px; }
+.review-eyebrow { text-transform:uppercase; letter-spacing:.1em; font-size:.78rem; margin:0; }
+.review-heading h2 { margin:6px 0; }
+.review-pack button { padding:10px 16px; border:1px solid #718f7f; border-radius:5px;
+  background:#f5faf7; color:#234237; cursor:pointer; }
+.review-callout { padding:16px; background:#f2f6ee; border-left:4px solid #8aa079; }
+.review-facts { display:grid; grid-template-columns:minmax(160px,1fr) minmax(0,3fr); gap:8px 20px; }
+.review-facts dt { font-weight:650; }
+.review-facts dd { margin:0; overflow-wrap:anywhere; }
+.review-table { overflow:auto; max-width:100%; margin:16px 0; }
+.review-table table { width:100%; border-collapse:collapse; text-align:left; }
+.review-table th,.review-table td { padding:11px 13px; border:1px solid #d7e2da;
+  vertical-align:top; overflow-wrap:anywhere; }
+.review-table th { background:#eff5f0; }
+.review-table caption { text-align:left; font-weight:650; margin-bottom:8px; }
+.review-pack pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:15px;
+  border:1px solid #d3e0d6; background:#f4f7f3; font-size:.85rem; }
+.review-pack code,.review-pack a { overflow-wrap:anywhere; }
+.review-pack details { border:1px solid #d4e0d7; padding:15px; margin:20px 0; }
+.review-pack summary { cursor:pointer; font-weight:650; }
+.review-flow { list-style:none; padding:0; display:grid; gap:25px; counter-reset:flow; }
+.review-flow li { position:relative; margin:0; padding:13px 15px 13px 50px;
+  background:#f0f6f2; border:1px solid #c9dbcf; border-radius:6px; min-width:0; }
+.review-flow li::before { counter-increment:flow; content:counter(flow); position:absolute;
+  left:14px; top:13px; font-weight:750; color:#28614d; }
+.review-flow li:not(:last-child)::after { content:'↓'; position:absolute; bottom:-25px; left:50%; }
+.review-flow strong,.review-flow span { display:block; }
+.review-flow span { font-size:.9rem; color:#51685a; }
+.review-flow-small { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.review-flow-small li:not(:last-child)::after { content:'→'; left:auto; right:-21px; top:35%; }
+.review-diagram { margin:18px 0; padding:15px; border:1px solid #d5e0d8; }
+.review-diagram svg { display:block; width:100%; max-width:900px; margin:auto; font:16px system-ui; }
+.review-diagram figcaption { font-size:.9rem; color:#52695b; margin-top:10px; }
+#review-hashes { font-size:.8rem; }
+@media(max-width:700px) {
+  .review-heading { align-items:flex-start; flex-direction:column; }
+  .review-facts { grid-template-columns:minmax(0,1fr); gap:4px; }
+  .review-facts dd { margin-bottom:10px; }
+  .review-flow-small { grid-template-columns:minmax(0,1fr); }
+  .review-flow-small li:not(:last-child)::after { content:'↓'; top:auto; bottom:-25px; left:50%; right:auto; }
+  .review-table { font-size:.85rem; }
+}
+@media print {
+  body { max-width:none; margin:0; padding:0; font-size:10pt; }
+  .review-nav,#play,#step,#print-review { display:none; }
+  .review-pack { break-before:page; }
+  .review-heading,.review-diagram,.review-flow li { break-inside:avoid; }
+  .review-table { overflow:visible; font-size:8pt; }
+  .review-table th,.review-table td { padding:5px; }
+  .review-references a[href^='https']::after { content:' (' attr(href) ')'; font-size:8pt; }
+  #map { height:350px; }
+}
+</style>
+<h1>Actual TRITON execution · exploratory Chiang Rai scenario</h1>
+<aside>
+  <strong>Uncalibrated point-inflow experiment—not a Kok flood forecast or warning.</strong>
+  <p>Real surface terrain and saved modelled discharge, but assumed roughness, dry initial
+  conditions and unreviewed inflow/boundaries. Colours show simulated depths only.
+  Blank areas do not establish safety.</p>
+</aside>
+<p id="case"></p>
+<nav class="review-nav" aria-label="Simulation and review sections">
+  <a href="#map">Simulation map</a><a href="#build-review">Run facts</a>
+  <a href="#diagrams-review">Diagrams</a><a href="#steps-review">Build steps</a>
+  <a href="#apis-review">APIs / model execution</a><a href="#gaps-review">Questions for Daniel</a>
+  <a href="#references-review">References</a>
+</nav>
+<div id="map"></div>
+<p id="probe">Move the mouse over the map, or tap it, to inspect simulated depth.</p>
+<small>Reads the selected saved frame's native model cell—not the image colour or river gauge.
+Zero depth describes this experiment only; it does not establish safety.</small>
+<p>Saved elapsed simulation time: <strong id="time"></strong>
+<button id="play" type="button">Play / pause</button></p>
+<input id="step" aria-label="Saved simulation frame" type="range" min="0" max="11" value="0">
+<p id="stat"></p>
+<small>Depth colours: 0.1–0.5 m light blue; 0.5–2 m blue; ≥2 m dark blue.
+Display threshold 0.1 m is arbitrary, not an approved warning threshold.
+Snapshots every 30 minutes; not precise arrival-time evidence.</small>
+<h2>Assumptions attached to this run</h2>
+<ul id="assumptions"></ul>
+<p>This tests numerical execution under assumptions. No observed Kok event was reproduced
+or validated. The one-cell source and unresolved channel can cause artificial pooling;
+do not interpret the footprint as expected flooding.</p>
+__REVIEW_SECTION__
+<script>
+__DEPTH_PROBE_SCRIPT__
+const data = __DATA__;
+document.getElementById('case').textContent =
+  data.case + ' · ' + data.cell + ' m grid · 6 simulated hours';
+const map = L.map('map').fitBounds(data.zoom);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution:'© OpenStreetMap contributors'
+}).addTo(map);
+let layer;
+let currentFrame = 0;
+let probeLocation = null;
+let probeVisible = false;
+const depthTip = L.tooltip({direction:'top', offset:[0,-12], opacity:.97,
+  className:'research-depth-tooltip'});
+const nativeCells = data.frames.map(frame =>
+  Array.isArray(frame.depth_cells) ? new Map(frame.depth_cells) : null);
+function updateProbe() {
+  if (!probeLocation) return;
+  let value = {state:'unavailable'};
+  if (typeof proj4 === 'function') {
+    try {
+      const xy = proj4('EPSG:4326', '+proj=utm +zone=47 +datum=WGS84 +units=m +no_defs',
+        [probeLocation.lng, probeLocation.lat]);
+      value = KokDepthProbe.sample(data.sampling_grid, nativeCells[currentFrame], xy[0], xy[1]);
+    } catch (_error) { /* Withhold unavailable depth instead of inventing a value. */ }
+  }
+  let text;
+  if (value.state === 'outside') {
+    text = 'Outside the simulated grid—no depth available.';
+  } else if (value.state !== 'value') {
+    text = 'Simulated depth unavailable for this location/frame.';
+  } else {
+    const depth = value.depth > 0 && value.depth < .01 ? '<0.01' : value.depth.toFixed(2);
+    const note = value.depth === 0 ? 'No water in this model cell; not proof of safety.' :
+      value.depth < .1 ? 'Below the map colour cutoff; not proof of safety.' : 'Unvalidated experiment.';
+    text = 'Simulated depth: ' + depth + ' m · +' +
+      (data.frames[currentFrame].seconds / 3600).toFixed(1) + ' h · ' +
+      data.cell + ' m cell (' + (value.row + 1) + ', ' + (value.col + 1) + '). ' + note;
+  }
+  const readout = document.getElementById('probe');
+  if (readout.textContent !== text) readout.textContent = text;
+  if (probeVisible) {
+    const content = document.createElement('span');
+    content.textContent = text;
+    depthTip.setLatLng(probeLocation).setContent(content).addTo(map);
+  }
+}
+function inspect(event) {
+  probeLocation = event.latlng;
+  probeVisible = true;
+  updateProbe();
+}
+map.on('mousemove', inspect);
+map.on('click', inspect);
+map.on('mouseout', () => { probeVisible = false; depthTip.remove(); });
+const sourceMarker = L.marker([data.source.lat,data.source.lon])
+  .bindPopup('Assumed interior point inflow, not a reviewed boundary').addTo(map);
+sourceMarker.on('mousemove click', inspect);
+function show(i) {
+  currentFrame = i;
+  if (layer) map.removeLayer(layer);
+  layer = L.imageOverlay(data.frames[i].image, data.bounds, {opacity:.85}).addTo(map);
+  document.getElementById('time').textContent = (data.frames[i].seconds / 3600).toFixed(1) + ' hours';
+  const s = data.stats[i];
+  document.getElementById('stat').textContent =
+    'Maximum saved-frame depth: ' + s.maximum_saved_depth_m.toFixed(2) +
+    ' m · simulated area ≥0.1 m: ' + s.area_at_least_0_1m_km2.toFixed(3) + ' km²';
+  updateProbe();
+}
+document.getElementById('step').max = data.frames.length - 1;
+document.getElementById('step').oninput = e => show(Number(e.target.value));
+let timer = null;
+document.getElementById('play').onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; return; }
+  timer = setInterval(() => {
+    const s = document.getElementById('step');
+    s.value = (Number(s.value) + 1) % data.frames.length;
+    show(Number(s.value));
+  }, 700);
+};
+data.assumptions.forEach(t => {
+  const li = document.createElement('li');
+  li.textContent = t;
+  document.getElementById('assumptions').append(li);
+});
+show(0);
+__REVIEW_SCRIPT__
+</script>
+</html>
